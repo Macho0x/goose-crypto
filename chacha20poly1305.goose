@@ -152,11 +152,26 @@ fn poly_absorb(p: Poly&, m: u8[:], hibit: u32) {
 fn poly_update(p: Poly&, data: u8[:]) {
     var off = 0;
     while off < data.len {
-        let space = 16 - p.n;
+        let n = p.n;
+        assert(n >= 0);
+        assert(n <= 16);
+        let space = 16 - n;
         var take = data.len - off;
         if take > space { take = space; }
-        for i in 0..take { p.buf[p.n + i] = data[off + i]; }
-        p.n += take;
+        assert(take >= 0);
+        assert(n + take <= 16);
+        assert(off >= 0);
+        assert(off + take <= data.len);
+        for i in 0..take {
+            let at = n + i;
+            let src_at = off + i;
+            assert(at >= 0);
+            assert(at < 16);
+            assert(src_at >= 0);
+            assert(src_at < data.len);
+            p.buf[at] = data[src_at];
+        }
+        p.n = n + take;
         off += take;
         if p.n == 16 {
             poly_absorb(p, p.buf, 1 << 24);

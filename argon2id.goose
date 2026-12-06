@@ -223,6 +223,9 @@ fn permute(r: u64[128]&) {
 }
 
 fn fill_block(prev: u64[:], refb: u64[:], next: u64[:], with_xor: bool) {
+    assert(prev.len >= 128);
+    assert(refb.len >= 128);
+    assert(next.len >= 128);
     var r: u64[128] = [0; 128];
     var tmp: u64[128] = [0; 128];
     for i in 0..128 {
